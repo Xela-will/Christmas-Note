@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>A Purr-fect Christmas Note for Sikari</title>
+  <meta property="og:title" content="A Purr-fect Christmas Note for Sikari 🎄🐾" />
+  <meta property="og:description" content="Tap the golden paw seal to open your Christmas keepsake." />
+  <meta name="theme-color" content="#1e0b36" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #150826;
+      --bg-mid: #271047;
+      --bg-glow: #421c75;
+      --purple-primary: #6d28d9;
+      --purple-dark: #3b1566;
+      --purple-soft: #f5f0ff;
+      --purple-tint: #ede4ff;
+      --gold: #f5c542;
+      --gold-deep: #d4a024;
+      --gold-border: #d9b85c;
+      --text-main: #2e1a47;
+      --text-body: #4c3b63;
+      --text-muted: #6f5c87;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #361763 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Background canvases never block taps */
+    #snowCanvas, #sparkleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snowCanvas { z-index: 1; }
+    #sparkleCanvas { z-index: 40; }
+
+    /* Fairy lights along top */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      padding: 0 8px;
+    }
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: -10px;
+      right: -10px;
+      height: 12px;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+    }
+    .bulb {
+      position: relative;
+      top: 11px;
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 55% 55%;
+      animation: twinkle 2.4s ease-in-out infinite alternate;
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 3px;
+      width: 5px;
+      height: 4px;
+      background: #4b3963;
+      border-radius: 1px;
+    }
+    .bulb.gold {
+      background: #ffe07d;
+      box-shadow: 0 0 12px 3px rgba(255, 214, 92, 0.75);
+    }
+    .bulb.lavender {
+      background: #d8b4fe;
+      box-shadow: 0 0 12px 3px rgba(192, 132, 252, 0.75);
+    }
+    .bulb.pearl {
+      background: #ffffff;
+      box-shadow: 0 0 12px 3px rgba(243, 232, 255, 0.7);
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* ENVELOPE SCREEN */
+    #envelopeScreen {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 20px 48px;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    #envelopeScreen.hidden-env {
+      opacity: 0;
+      transform: scale(0.95) translateY(-16px);
+      pointer-events: none;
+      display: none;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin-top: 34px;
+    }
+
+    /* Peeking Santa Cat SVG */
+    .peeking-cat {
+      position: absolute;
+      top: -64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 92px;
+      z-index: 4;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+      animation: catBob 3.2s ease-in-out infinite;
+    }
+    @keyframes catBob {
+      0%, 100% { transform: translateX(-50%) translateY(0px); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    .envelope-card {
+      position: relative;
+      background: linear-gradient(160deg, #3c1770 0%, #270e4f 58%, #1e0a3e 100%);
+      border: 1.8px solid rgba(245, 197, 66, 0.72);
+      border-radius: 26px;
+      padding: 46px 24px 34px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    /* Diagonal flap sheen */
+    .envelope-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      background: linear-gradient(175deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.0) 75%);
+      clip-path: polygon(0 0, 100% 0, 50% 85%);
+      pointer-events: none;
+    }
+
+    /* Gold ribbon across envelope */
+    .ribbon-band {
+      position: absolute;
+      top: 56%;
+      left: 0;
+      right: 0;
+      height: 11px;
+      background: linear-gradient(90deg, #b8841e, #f8d468 50%, #b8841e);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .env-eyebrow {
+      position: relative;
+      z-index: 2;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #f4d683;
+      margin-bottom: 12px;
+    }
+
+    .env-recipient {
+      position: relative;
+      z-index: 2;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(28px, 7.5vw, 34px);
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      margin-bottom: 30px;
+    }
+
+    /* Golden Paw Wax Seal */
+    .wax-seal-btn {
+      position: relative;
+      z-index: 3;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 3px solid #ffe99e;
+      background: radial-gradient(circle at 32% 30%, #ffefad 0%, #f5c542 48%, #c68e17 100%);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 197, 66, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      animation: sealPulse 2.4s ease-in-out infinite;
+    }
+    .wax-seal-btn:hover, .wax-seal-btn:active {
+      transform: scale(1.06);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 0 34px rgba(245, 197, 66, 0.72);
+    }
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(245, 197, 66, 0.38); }
+      50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), 0 0 32px rgba(245, 197, 66, 0.7); }
+    }
+
+    .open-pill-btn {
+      position: relative;
+      z-index: 3;
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #fffdf5;
+      color: var(--purple-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .open-pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* MAIN CARD SCREEN */
+    #cardScreen {
+      position: relative;
+      z-index: 5;
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 46px 14px calc(116px + env(safe-area-inset-bottom));
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    #cardScreen.visible {
+      display: block;
+    }
+    #cardScreen.fade-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .keepsake-sheet {
+      position: relative;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 28px;
+      padding: 32px 22px 38px;
+      box-shadow: 0 24px 70px rgba(8, 2, 18, 0.65), 0 0 0 1px rgba(245, 197, 66, 0.28);
+      overflow: hidden;
+    }
+
+    @media (min-width: 560px) {
+      .keepsake-sheet {
+        padding: 42px 38px 46px;
+      }
+    }
+
+    /* Subtle corner gold accents */
+    .corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-color: rgba(217, 184, 92, 0.72);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: 16px; left: 16px; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 10px; }
+    .corner.tr { top: 16px; right: 16px; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 10px; }
+    .corner.bl { bottom: 16px; left: 16px; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 10px; }
+    .corner.br { bottom: 16px; right: 16px; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 10px; }
+
+    /* Header Cat Snowmen + Purple Tree */
+    .header-scene {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .header-scene svg {
+      width: 240px;
+      max-width: 82%;
+      height: auto;
+    }
+
+    .top-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--purple-soft);
+      color: #5b21b6;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(109, 40, 217, 0.14);
+      margin: 0 auto 20px;
+    }
+    .center-wrap { text-align: center; }
+
+    .main-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(30px, 8.2vw, 42px);
+      line-height: 1.18;
+      color: #24103a;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .main-heading .name-accent {
+      display: inline-block;
+      font-style: italic;
+      color: #6d28d9;
+    }
+
+    .star-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto 24px;
+      max-width: 200px;
+    }
+    .star-divider .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.55), transparent);
+    }
+    .star-divider .star {
+      color: var(--gold-deep);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .letter-body {
+      font-size: 16.5px;
+      line-height: 1.78;
+      color: var(--text-body);
+      text-align: center;
+      max-width: 520px;
+      margin: 0 auto 36px;
+      font-weight: 400;
+    }
+
+    /* Appreciation Cards Section */
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: clamp(23px, 6.2vw, 28px);
+      line-height: 1.26;
+      color: #24103a;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .section-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+    @media (min-width: 560px) {
+      .cards-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .flip-card {
+      background: transparent;
+      perspective: 1000px;
+      cursor: pointer;
+      min-height: 248px;
+      user-select: none;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 248px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 18px;
+    }
+
+    .flip-front {
+      background: linear-gradient(145deg, #f8f4ff 0%, #ede4ff 100%);
+      border: 1.6px solid rgba(139, 92, 246, 0.28);
+      box-shadow: 0 8px 20px rgba(76, 29, 149, 0.08);
+    }
+    .flip-front:hover {
+      border-color: rgba(109, 40, 217, 0.45);
+    }
+
+    .cat-badge-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid rgba(217, 184, 92, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.12);
+    }
+
+    .card-front-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #5b21b6;
+      margin-bottom: 8px;
+    }
+    .tap-hint {
+      font-size: 12.5px;
+      color: #7c6896;
+      font-weight: 500;
+    }
+
+    .flip-back {
+      background: #ffffff;
+      border: 2px solid var(--gold-border);
+      box-shadow: 0 10px 24px rgba(76, 29, 149, 0.1);
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+      justify-content: center;
+      padding: 18px 16px;
+    }
+    .card-back-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6d28d9;
+      margin-bottom: 10px;
+    }
+    .card-back-text {
+      font-size: 14.3px;
+      line-height: 1.58;
+      color: var(--text-body);
+    }
+
+    /* Purr & Sparkle Button */
+    .sparkle-btn-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+    .sparkle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 28px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.34);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .sparkle-btn:hover {
+      box-shadow: 0 14px 32px rgba(109, 40, 217, 0.45);
+    }
+    .sparkle-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Sign-off */
+    .signoff-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.38), transparent);
+      margin: 0 auto 24px;
+      max-width: 280px;
+    }
+    .signoff-label {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 16.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .signature {
+      font-family: 'Dancing Script', cursive;
+      font-size: 40px;
+      font-weight: 700;
+      color: #6d28d9;
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .footer-paw {
+      display: flex;
+      justify-content: center;
+      opacity: 0.55;
+    }
+
+    /* Purr Toast Notification */
+    #purrToast {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 60;
+      background: rgba(45, 16, 84, 0.95);
+      border: 1.5px solid rgba(245, 197, 66, 0.72);
+      color: #fffdf5;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+    }
+    #purrToast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom Music Pill (never overlaps text) */
+    #musicBar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 50;
+      width: calc(100% - 28px);
+      max-width: 410px;
+      background: rgba(38, 14, 71, 0.94);
+      border: 1.5px solid rgba(245, 197, 66, 0.62);
+      border-radius: 999px;
+      padding: 8px 12px 8px 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #musicBar.hidden-bar {
+      opacity: 0;
+      transform: translateX(-50%) translateY(20px);
+      pointer-events: none;
+    }
+
+    .play-circle {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #ffe07d 0%, #f5c542 100%);
+      color: #2a0f4d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(245, 197, 66, 0.35);
+    }
+
+    .track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .track-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-sub {
+      font-size: 11px;
+      color: #d8c4f2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 15px;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+    .eq-bar {
+      width: 3px;
+      height: 5px;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+    .playing .eq-bar:nth-child(1) { animation: eq 0.65s ease-in-out infinite alternate; }
+    .playing .eq-bar:nth-child(2) { animation: eq 0.48s ease-in-out 0.15s infinite alternate; }
+    .playing .eq-bar:nth-child(3) { animation: eq 0.72s ease-in-out 0.3s infinite alternate; }
+    @keyframes eq {
+      0% { height: 4px; }
+      100% { height: 15px; }
+    }
+
+    .yt-link {
+      flex-shrink: 0;
+      text-decoration: none;
+      background: rgba(139, 92, 246, 0.28);
+      border: 1px solid rgba(216, 180, 254, 0.32);
+      color: #f8e4a8;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .close-music {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #cbb5e8;
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Minimized music button (bottom-right, out of the way) */
+    #musicMiniBtn {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 50;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 197, 66, 0.72);
+      background: rgba(38, 14, 71, 0.94);
+      color: #f5c542;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    #musicMiniBtn.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="sparkleCanvas"></canvas>
+
+  <!-- Twinkling Fairy Lights -->
+  <div class="fairy-lights" id="fairyLights" aria-hidden="true"></div>
+
+  <!-- Purr Toast -->
+  <div id="purrToast">Purr... Merry Christmas, Sikari! 🐾✨</div>
+
+  <!-- ENVELOPE SCREEN -->
+  <main id="envelopeScreen">
+    <div class="envelope-wrap">
+      <!-- Peeking Santa Cat -->
+      <svg class="peeking-cat" viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Ears -->
+        <path d="M36 48 L30 16 L58 34 Z" fill="#f8f5ff" stroke="#d8b4fe" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M38 42 L35 23 L52 34 Z" fill="#f9a8d4"/>
+        <path d="M104 48 L110 16 L82 34 Z" fill="#f8f5ff" stroke="#d8b4fe" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M102 42 L105 23 L88 34 Z" fill="#f9a8d4"/>
+        <!-- Head -->
+        <ellipse cx="70" cy="64" rx="38" ry="30" fill="#ffffff" stroke="#e9d5ff" stroke-width="2.5"/>
+        <!-- Santa Hat -->
+        <path d="M40 42 C46 14, 88 10, 102 36 C106 42, 113 40, 114 34" fill="#be123c"/>
+        <path d="M40 42 C48 16, 86 14, 98 38 L40 42 Z" fill="#e11d48"/>
+        <circle cx="114" cy="36" r="7.5" fill="#ffffff"/>
+        <rect x="35" y="36" width="68" height="12" rx="6" fill="#ffffff"/>
+        <!-- Eyes -->
+        <circle cx="55" cy="62" r="4.5" fill="#2e1065"/>
+        <circle cx="53.5" cy="60.5" r="1.4" fill="#ffffff"/>
+        <circle cx="85" cy="62" r="4.5" fill="#2e1065"/>
+        <circle cx="83.5" cy="60.5" r="1.4" fill="#ffffff"/>
+        <!-- Blush -->
+        <ellipse cx="45" cy="69" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.65"/>
+        <ellipse cx="95" cy="69" rx="5.5" ry="3" fill="#f9a8d4" opacity="0.65"/>
+        <!-- Nose & Smile -->
+        <polygon points="70,69 66.5,65.5 73.5,65.5" fill="#f472b6"/>
+        <path d="M64 72 Q67 76 70 72 Q73 76 76 72" stroke="#4c1d95" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <!-- Whiskers -->
+        <path d="M28 65 L40 67 M28 72 L40 71 M112 65 L100 67 M112 72 L100 71" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Paws resting on envelope -->
+        <ellipse cx="44" cy="92" rx="13" ry="9" fill="#ffffff" stroke="#d8b4fe" stroke-width="2"/>
+        <ellipse cx="96" cy="92" rx="13" ry="9" fill="#ffffff" stroke="#d8b4fe" stroke-width="2"/>
+      </svg>
+
+      <div class="envelope-card">
+        <div class="ribbon-band"></div>
+        <p class="env-eyebrow">A Purr-fect Christmas Note</p>
+        <h1 class="env-recipient">For Sikari Thompson</h1>
+
+        <button class="wax-seal-btn" id="waxSealBtn" aria-label="Open Christmas envelope">
+          <svg width="42" height="42" viewBox="0 0 64 64" fill="#3b1566" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="18" cy="24" rx="6.2" ry="8.2" transform="rotate(-16 18 24)"/>
+            <ellipse cx="32" cy="17" rx="6.2" ry="8.5"/>
+            <ellipse cx="46" cy="24" rx="6.2" ry="8.2" transform="rotate(16 46 24)"/>
+            <path d="M32 29 C21 29, 15 38, 17 46 C19 52, 26 52, 32 50 C38 52, 45 52, 47 46 C49 38, 43 29, 32 29 Z"/>
+          </svg>
+        </button>
+
+        <div>
+          <button class="open-pill-btn" id="openPillBtn">
+            Tap Paw Seal to Open <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- INSIDE KEEPSAKE CARD -->
+  <section id="cardScreen" aria-live="polite">
+    <article class="keepsake-sheet">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+
+      <!-- Cat Snowmen & Purple Christmas Tree -->
+      <div class="header-scene" aria-hidden="true">
+        <svg viewBox="0 0 260 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="130" cy="99" rx="108" ry="8" fill="#f3e8ff"/>
+          <!-- Purple Tree -->
+          <rect x="122" y="82" width="16" height="16" rx="3" fill="#7c2d12"/>
+          <polygon points="130,12 94,54 166,54" fill="#7c3aed"/>
+          <polygon points="130,30 84,84 176,84" fill="#5b21b6"/>
+          <!-- Star on tree -->
+          <polygon points="130,3 133,10 140,10 134,14 136,21 130,17 124,21 126,14 120,10 127,10" fill="#f5c542"/>
+          <!-- Ornaments -->
+          <circle cx="118" cy="48" r="4" fill="#f5c542"/>
+          <circle cx="143" cy="46" r="3.5" fill="#f472b6"/>
+          <circle cx="110" cy="70" r="4" fill="#c4b5fd"/>
+          <circle cx="132" cy="64" r="4.2" fill="#f5c542"/>
+          <circle cx="149" cy="73" r="3.8" fill="#f472b6"/>
+
+          <!-- Left Cat Snowman -->
+          <circle cx="58" cy="81" r="17" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+          <circle cx="58" cy="56" r="13" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+          <polygon points="48,47 46,36 55,44" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+          <polygon points="68,47 70,36 61,44" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+          <path d="M47 45 C50 34, 66 34, 69 45 Z" fill="#6d28d9"/>
+          <rect x="46" y="66" width="24" height="5.5" rx="2.75" fill="#f5c542"/>
+          <circle cx="53.5" cy="55" r="1.8" fill="#2e1065"/>
+          <circle cx="62.5" cy="55" r="1.8" fill="#2e1065"/>
+          <path d="M55 60 Q58 63 61 60" stroke="#4c1d95" stroke-width="1.6" stroke-linecap="round"/>
+
+          <!-- Right Cat Snowman -->
+          <circle cx="202" cy="81" r="17" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+          <circle cx="202" cy="56" r="13" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+          <polygon points="192,47 190,36 199,44" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+          <polygon points="212,47 214,36 205,44" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+          <path d="M191 45 C194 34, 210 34, 213 45 Z" fill="#e11d48"/>
+          <rect x="190" y="66" width="24" height="5.5" rx="2.75" fill="#7c3aed"/>
+          <path d="M195 55 Q197.5 52.5 200 55" stroke="#2e1065" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M204 55 Q206.5 52.5 209 55" stroke="#2e1065" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M199 60 Q202 63 205 60" stroke="#4c1d95" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="center-wrap">
+        <div class="top-badge">❄️ Meowy Christmas &amp; Gratitude ❄️</div>
+      </div>
+
+      <h1 class="main-heading">
+        Merry Christmas,<br />
+        Beautiful. <span class="name-accent">Sikari Thompson!</span>
+      </h1>
+
+      <div class="star-divider" aria-hidden="true">
+        <span class="line"></span>
+        <span class="star">✦</span>
+        <span class="line"></span>
+      </div>
+
+      <p class="letter-body">
+        As the year wraps up in twinkling lights and cozy winter nights, I wanted to pause and tell u how grateful I am for u. Ur kindness, ur warmth, and the way u make me feel calm have been one of the brightest gifts in my life this year. I know things have been heavy lately, and I hope today is gentle on u. Wishing u a Christmas filled with rest, peace, laughter, and plenty of cozy moments. I'm thinking of u.
+      </p>
+
+      <h2 class="section-title">Little Things I Appreciate<br />About You</h2>
+      <p class="section-subtitle">Tap each cozy cat keepsake to reveal a note</p>
+
+      <div class="cards-grid">
+        <!-- Card 1 -->
+        <div class="flip-card" role="button" tabindex="0" data-card="YOUR COZY WARMTH" aria-label="Flip card: Your Cozy Warmth">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front">
+              <div class="cat-badge-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                  <path d="M12 20 L10 9 L20 15 Z" fill="#c4b5fd"/>
+                  <path d="M36 20 L38 9 L28 15 Z" fill="#c4b5fd"/>
+                  <ellipse cx="24" cy="27" rx="14" ry="12" fill="#7c3aed"/>
+                  <circle cx="19" cy="25" r="2" fill="#ffffff"/>
+                  <circle cx="29" cy="25" r="2" fill="#ffffff"/>
+                  <path d="M21 31 Q24 34 27 31" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-front-title">Your Cozy Warmth</div>
+              <div class="tap-hint">Tap to reveal 🐾</div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="card-back-title">Your Cozy Warmth</div>
+              <p class="card-back-text">Being around you feels like curling up by a glowing Christmas tree—comforting, bright, and full of heart.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="flip-card" role="button" tabindex="0" data-card="PLAYFUL JOY & LAUGHS" aria-label="Flip card: Playful Joy and Laughs">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front">
+              <div class="cat-badge-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="26" r="12" fill="#a855f7"/>
+                  <path d="M15 22 Q24 16 33 22" stroke="#f5c542" stroke-width="2.2" fill="none"/>
+                  <path d="M13 28 Q24 23 35 28" stroke="#f5c542" stroke-width="2.2" fill="none"/>
+                  <path d="M32 34 Q40 37 42 30" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  <circle cx="24" cy="10" r="3" fill="#f5c542"/>
+                </svg>
+              </div>
+              <div class="card-front-title">Playful Joy &amp; Laughs</div>
+              <div class="tap-hint">Tap to reveal 🐾</div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="card-back-title">Playful Joy &amp; Laughs</div>
+              <p class="card-back-text">Our first time eating out, we both took a bite of each other’s sandwiches, and u ended up liking mine more, so u kept it and I got stuck with yours 😂 Then our first kiss outside later that night. Sweet, silly, and 2 of my favorite memories. Thank u for every moment like that.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="flip-card" role="button" tabindex="0" data-card="THOUGHTFUL SURPRISES" aria-label="Flip card: Thoughtful Surprises">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front">
+              <div class="cat-badge-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                  <rect x="11" y="20" width="26" height="20" rx="4" fill="#7c3aed"/>
+                  <rect x="9" y="16" width="30" height="7" rx="3" fill="#9333ea"/>
+                  <rect x="21.5" y="16" width="5" height="24" fill="#f5c542"/>
+                  <path d="M24 16 C18 8, 12 12, 18 16 Z" fill="#f5c542"/>
+                  <path d="M24 16 C30 8, 36 12, 30 16 Z" fill="#f5c542"/>
+                </svg>
+              </div>
+              <div class="card-front-title">Thoughtful Surprises</div>
+              <div class="tap-hint">Tap to reveal 🐾</div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="card-back-title">Thoughtful Surprises</div>
+              <p class="card-back-text">You always know how to show up with kindness in the little moments that matter most. U met my family, and that meant more to me than I ever said.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="flip-card" role="button" tabindex="0" data-card="CALM & SAFE" aria-label="Flip card: Calm and Safe">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front">
+              <div class="cat-badge-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                  <path d="M31 11 C23 11, 17 17, 17 25 C17 33, 23 39, 31 39 C26 36, 24 31, 24 25 C24 19, 26 14, 31 11 Z" fill="#7c3aed"/>
+                  <polygon points="34,16 35.5,19.5 39,21 35.5,22.5 34,26 32.5,22.5 29,21 32.5,19.5" fill="#f5c542"/>
+                  <circle cx="37" cy="31" r="2" fill="#c084fc"/>
+                </svg>
+              </div>
+              <div class="card-front-title">Calm &amp; Safe</div>
+              <div class="tap-hint">Tap to reveal 🐾</div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="card-back-title">Calm &amp; Safe</div>
+              <p class="card-back-text">With u I feel calm, and a little scared in the best way. I think about the morning breakfast was ready and I didn’t wanna wake u cuz u looked so peaceful. I did, and kissed ur forehead, nose, and lips. That’s the kind of feeling u give me.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Purr & Sparkle Button -->
+      <div class="sparkle-btn-wrap">
+        <button class="sparkle-btn" id="sparkleBtn">
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="#fde047" aria-hidden="true">
+            <ellipse cx="18" cy="24" rx="6.2" ry="8.2" transform="rotate(-16 18 24)"/>
+            <ellipse cx="32" cy="17" rx="6.2" ry="8.5"/>
+            <ellipse cx="46" cy="24" rx="6.2" ry="8.2" transform="rotate(16 46 24)"/>
+            <path d="M32 29 C21 29, 15 38, 17 46 C19 52, 26 52, 32 50 C38 52, 45 52, 47 46 C49 38, 43 29, 32 29 Z"/>
+          </svg>
+          <span>Send a Festive Purr &amp; Sparkle</span>
+        </button>
+      </div>
+
+      <div class="signoff-divider"></div>
+      <p class="signoff-label">With warmth, gratitude &amp; festive purrs,</p>
+      <div class="signature">Alex Willie</div>
+
+      <div class="footer-paw" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 64 64" fill="#a78bfa">
+          <ellipse cx="18" cy="24" rx="6.2" ry="8.2" transform="rotate(-16 18 24)"/>
+          <ellipse cx="32" cy="17" rx="6.2" ry="8.5"/>
+          <ellipse cx="46" cy="24" rx="6.2" ry="8.2" transform="rotate(16 46 24)"/>
+          <path d="M32 29 C21 29, 15 38, 17 46 C19 52, 26 52, 32 50 C38 52, 45 52, 47 46 C49 38, 43 29, 32 29 Z"/>
+        </svg>
+      </div>
+    </article>
+  </section>
+
+  <!-- Compact Bottom Music Bar -->
+  <div id="musicBar" class="hidden-bar" role="region" aria-label="Holiday Music Player">
+    <button class="play-circle" id="playPauseBtn" aria-label="Play or pause holiday music">
+      <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="6,4 20,12 6,20"/>
+      </svg>
+      <svg id="pauseIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+        <rect x="6" y="4" width="4" height="16" rx="1"/>
+        <rect x="14" y="4" width="4" height="16" rx="1"/>
+      </svg>
+    </button>
+
+    <div class="track-meta">
+      <div class="track-title">All I Want for Christmas Is You</div>
+      <div class="track-sub">Holiday Music Box • Tap YT ↗ for full song</div>
+    </div>
+
+    <div class="eq-bars" id="eqBars" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+
+    <a class="yt-link" id="ytLink" href="https://www.youtube.com/watch?v=yXQViqx6GMY" target="_blank" rel="noopener noreferrer">YT ↗</a>
+    <button class="close-music" id="closeMusicBtn" aria-label="Minimize music player">×</button>
+  </div>
+
+  <!-- Minimized Music Restore Button -->
+  <button id="musicMiniBtn" aria-label="Show holiday music player">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+    </svg>
+  </button>
+
+  <script>
+    (function () {
+      /* =========================================================
+         1. SILENT OPEN & ACTIVITY TRACKING (ntfy.sh)
+         ========================================================= */
+      const NTFY_TOPIC = 'sikari-xmas-cat-847291';
+      const skipTracking = new URLSearchParams(window.location.search).get('notrack') === '1';
+      const flippedCardsSent = new Set();
+
+      function getDeviceSummary() {
+        const ua = navigator.userAgent || '';
+        if (/iPhone/i.test(ua)) return 'iPhone';
+        if (/iPad/i.test(ua)) return 'iPad';
+        if (/Android/i.test(ua)) return 'Android';
+        if (/Macintosh|Mac OS/i.test(ua)) return 'Mac';
+        if (/Windows/i.test(ua)) return 'Windows';
+        return 'Mobile/Web';
+      }
+
+      function pingOpen(title, body, tags) {
+        if (skipTracking) return;
+        try {
+          const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          const fullBody = body + ' (' + getDeviceSummary() + ' • ' + timeStr + ')';
+          const url = 'https://ntfy.sh/' + encodeURIComponent(NTFY_TOPIC)
+            + '?title=' + encodeURIComponent(title)
+            + '&tags=' + encodeURIComponent(tags || 'christmas_tree,cat');
+          fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: fullBody,
+            keepalive: true
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      // Notify on initial page visit
+      pingOpen('Christmas Card Link Opened!', 'Someone just loaded Sikari\'s Christmas webpage.', 'christmas_tree,sparkles');
+
+      /* =========================================================
+         2. FAIRY LIGHTS
+         ========================================================= */
+      const fairyContainer = document.getElementById('fairyLights');
+      const bulbClasses = ['pearl', 'gold', 'lavender', 'pearl', 'gold', 'lavender', 'pearl', 'gold', 'lavender', 'pearl', 'gold'];
+      bulbClasses.forEach(function (cls, idx) {
+        const b = document.createElement('span');
+        b.className = 'bulb ' + cls;
+        b.style.animationDelay = (idx * 0.22) + 's';
+        fairyContainer.appendChild(b);
+      });
+
+      /* =========================================================
+         3. GENTLE SNOWFALL CANVAS
+         ========================================================= */
+      const snowCanvas = document.getElementById('snowCanvas');
+      const sCtx = snowCanvas.getContext('2d');
+      let flakes = [];
+
+      function resizeCanvases() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        sparkleCanvas.width = window.innerWidth;
+        sparkleCanvas.height = window.innerHeight;
+      }
+
+      function initFlakes() {
+        flakes = [];
+        const count = Math.min(65, Math.floor(window.innerWidth / 8));
+        for (let i = 0; i < count; i++) {
+          flakes.push({
+            x: Math.random() * snowCanvas.width,
+            y: Math.random() * snowCanvas.height,
+            r: Math.random() * 2.4 + 0.9,
+            vy: Math.random() * 0.65 + 0.3,
+            vx: Math.random() * 0.4 - 0.2,
+            alpha: Math.random() * 0.55 + 0.25,
+            gold: Math.random() < 0.18
+          });
+        }
+      }
+
+      function drawSnow() {
+        sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.012) * 0.25;
+          if (f.y > snowCanvas.height + 6) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
+          if (f.x > snowCanvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowCanvas.width + 6;
+          sCtx.beginPath();
+          sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sCtx.fillStyle = f.gold ? ('rgba(245, 197, 66, ' + f.alpha + ')') : ('rgba(245, 240, 255, ' + f.alpha + ')');
+          sCtx.fill();
+        }
+        requestAnimationFrame(drawSnow);
+      }
+
+      /* =========================================================
+         4. CELEBRATION SPARKLE BURST CANVAS
+         ========================================================= */
+      const sparkleCanvas = document.getElementById('sparkleCanvas');
+      const pCtx = sparkleCanvas.getContext('2d');
+      let particles = [];
+
+      function burstSparkles(originX, originY, count) {
+        const colors = ['#f5c542', '#e9d5ff', '#c084fc', '#fde047', '#f472b6', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 5.5 + 2.2;
+          particles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.2,
+            size: Math.random() * 4.5 + 2.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1,
+            decay: Math.random() * 0.018 + 0.012
+          });
+        }
+      }
+
+      function drawParticles() {
+        pCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.11;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          pCtx.save();
+          pCtx.globalAlpha = p.life;
+          pCtx.fillStyle = p.color;
+          pCtx.beginPath();
+          pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.restore();
+        }
+        requestAnimationFrame(drawParticles);
+      }
+
+      resizeCanvases();
+      initFlakes();
+      window.addEventListener('resize', function () {
+        resizeCanvases();
+        initFlakes();
+      });
+      drawSnow();
+      drawParticles();
+
+      /* =========================================================
+         5. WEB AUDIO HOLIDAY MUSIC BOX ("All I Want for Christmas Is You")
+         ========================================================= */
+      let audioCtx = null;
+      let isPlaying = false;
+      let noteTimer = null;
+      let noteIdx = 0;
+
+      // Recognizable sweet music-box chorus motif in G major
+      const NOTE_FREQ = {
+        D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, Cs5: 554.37, D5: 587.33, Ds5: 622.25, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.00
+      };
+      // [note, duration_ms]
+      const MELODY = [
+        // "I don't want a lot for Christmas"
+        ['G4', 280], ['B4', 280], ['D5', 320], ['Fs5', 260], ['G5', 420], ['Fs5', 260], ['E5', 280], ['D5', 460],
+        // "There is just one thing I need"
+        ['A4', 280], ['C5', 280], ['E5', 320], ['D5', 280], ['C5', 280], ['B4', 280], ['A4', 520],
+        // "I don't care about the presents"
+        ['G4', 280], ['B4', 280], ['D5', 320], ['Fs5', 260], ['G5', 420], ['Fs5', 260], ['E5', 280], ['D5', 460],
+        // "Underneath the Christmas tree"
+        ['E5', 300], ['D5', 280], ['C5', 300], ['B4', 280], ['A4', 320], ['G4', 560],
+        // "All I want for Christmas... is you!"
+        ['B4', 320], ['D5', 340], ['G5', 460], ['Fs5', 300], ['E5', 320], ['D5', 360], ['E5', 280], ['D5', 280], ['B4', 380], ['G4', 760]
+      ];
+
+      function playBellNote(freq, durMs) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.setValueAtTime(0.18, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.13, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.45, durMs / 750));
+
+        osc1.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.1);
+        osc2.stop(now + 1.1);
+      }
+
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const eqBars = document.getElementById('eqBars');
+
+      function updateMusicUI() {
+        playIcon.style.display = isPlaying ? 'none' : 'block';
+        pauseIcon.style.display = isPlaying ? 'block' : 'none';
+        eqBars.classList.toggle('playing', isPlaying);
+      }
+
+      function scheduleNextNote() {
+        if (!isPlaying) return;
+        const step = MELODY[noteIdx % MELODY.length];
+        noteIdx = (noteIdx + 1) % MELODY.length;
+        playBellNote(NOTE_FREQ[step[0]], step[1]);
+        noteTimer = setTimeout(scheduleNextNote, step[1]);
+      }
+
+      function startMusic() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (isPlaying) return;
+          isPlaying = true;
+          updateMusicUI();
+          scheduleNextNote();
+        } catch (e) {}
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        if (noteTimer) {
+          clearTimeout(noteTimer);
+          noteTimer = null;
+        }
+        updateMusicUI();
+      }
+
+      document.getElementById('playPauseBtn').addEventListener('click', function () {
+        if (isPlaying) stopMusic();
+        else startMusic();
+      });
+
+      const musicBar = document.getElementById('musicBar');
+      const musicMiniBtn = document.getElementById('musicMiniBtn');
+
+      document.getElementById('closeMusicBtn').addEventListener('click', function () {
+        musicBar.classList.add('hidden-bar');
+        musicMiniBtn.classList.add('show');
+      });
+
+      musicMiniBtn.addEventListener('click', function () {
+        musicMiniBtn.classList.remove('show');
+        musicBar.classList.remove('hidden-bar');
+      });
+
+      document.getElementById('ytLink').addEventListener('click', function () {
+        stopMusic();
+        pingOpen('Holiday Song Tapped', 'Sikari tapped YT to listen to All I Want for Christmas Is You.', 'musical_note,cat');
+      });
+
+      /* =========================================================
+         6. ENVELOPE OPEN, CARD FLIPS & PURR SPARKLE
+         ========================================================= */
+      const envelopeScreen = document.getElementById('envelopeScreen');
+      const cardScreen = document.getElementById('cardScreen');
+      let envelopeOpened = false;
+
+      function openEnvelope(evt) {
+        if (envelopeOpened) return;
+        envelopeOpened = true;
+
+        const rect = evt.currentTarget.getBoundingClientRect();
+        burstSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 42);
+        pingOpen('Envelope Opened!', 'Sikari tapped the golden paw seal to read your Christmas letter.', 'love_letter,cat');
+
+        startMusic();
+
+        envelopeScreen.style.opacity = '0';
+        envelopeScreen.style.transform = 'scale(0.95) translateY(-16px)';
+
+        setTimeout(function () {
+          envelopeScreen.classList.add('hidden-env');
+          cardScreen.classList.add('visible');
+          musicBar.classList.remove('hidden-bar');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          requestAnimationFrame(function () {
+            cardScreen.classList.add('fade-in');
+          });
+        }, 420);
+      }
+
+      document.getElementById('waxSealBtn').addEventListener('click', openEnvelope);
+      document.getElementById('openPillBtn').addEventListener('click', openEnvelope);
+
+      // Flip keepsake cards
+      document.querySelectorAll('.flip-card').forEach(function (card) {
+        function toggleCard() {
+          const wasFlipped = card.classList.contains('flipped');
+          card.classList.toggle('flipped');
+          const label = card.getAttribute('data-card') || 'Keepsake';
+          if (!wasFlipped) {
+            const rect = card.getBoundingClientRect();
+            burstSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+            if (!flippedCardsSent.has(label)) {
+              flippedCardsSent.add(label);
+              pingOpen('Keepsake Note Read', 'Sikari flipped open: "' + label + '"', 'gift,cat');
+            }
+          }
+        }
+        card.addEventListener('click', toggleCard);
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      // Festive Purr & Sparkle button
+      let toastTimer = null;
+      const purrToast = document.getElementById('purrToast');
+      const purrMessages = [
+        'Purr... Merry Christmas, Sikari! 🐾✨',
+        'Sending warm festive purrs & sparkles! 💜🎄',
+        'Cozy holiday magic sent! ✨🐱'
+      ];
+      let purrCount = 0;
+
+      document.getElementById('sparkleBtn').addEventListener('click', function (evt) {
+        const rect = evt.currentTarget.getBoundingClientRect();
+        burstSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 55);
+        purrToast.textContent = purrMessages[purrCount % purrMessages.length];
+        purrCount++;
+        purrToast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          purrToast.classList.remove('show');
+        }, 2800);
+
+        pingOpen('Festive Purr & Sparkle Tapped!', 'Sikari tapped "Send a Festive Purr & Sparkle" on your card!', 'heart_eyes_cat,sparkles');
+      });
+    })();
+  </script>
+</body>
+</html>
