@@ -1036,36 +1036,35 @@
       /* =========================================================
          1. SILENT OPEN & ACTIVITY TRACKING (ntfy.sh)
          ========================================================= */
-      const NTFY_TOPIC = 'sikari-xmas-cat-847291';
-      const skipTracking = new URLSearchParams(window.location.search).get('notrack') === '1';
-      const flippedCardsSent = new Set();
+const TRACKER_URL = 'https://script.google.com/macros/s/AKfycbymdWz7JraTVMkebCjmtP_Sw-FLrylBM7sQv4AVxM7I-6XBSlQ7xaVzP6VIh-ivyqqoKQ/exec';
+   const skipTracking = new URLSearchParams(window.location.search).get('notrack') === '1';
+   const flippedCardsSent = new Set();
 
-      function getDeviceSummary() {
-        const ua = navigator.userAgent || '';
-        if (/iPhone/i.test(ua)) return 'iPhone';
-        if (/iPad/i.test(ua)) return 'iPad';
-        if (/Android/i.test(ua)) return 'Android';
-        if (/Macintosh|Mac OS/i.test(ua)) return 'Mac';
-        if (/Windows/i.test(ua)) return 'Windows';
-        return 'Mobile/Web';
-      }
+   function getDeviceSummary() {
+     const ua = navigator.userAgent || '';
+     if (/iPhone/i.test(ua)) return 'iPhone';
+     if (/iPad/i.test(ua)) return 'iPad';
+     if (/Android/i.test(ua)) return 'Android';
+     if (/Macintosh|Mac OS/i.test(ua)) return 'Mac';
+     if (/Windows/i.test(ua)) return 'Windows';
+     return 'Mobile/Web';
+   }
 
-      function pingOpen(title, body, tags) {
-        if (skipTracking) return;
-        try {
-          const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-          const fullBody = body + ' (' + getDeviceSummary() + ' • ' + timeStr + ')';
-          const url = 'https://ntfy.sh/' + encodeURIComponent(NTFY_TOPIC)
-            + '?title=' + encodeURIComponent(title)
-            + '&tags=' + encodeURIComponent(tags || 'christmas_tree,cat');
-          fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            body: fullBody,
-            keepalive: true
-          }).catch(function () {});
-        } catch (e) {}
-      }
+   function pingOpen(title, body, tags) {
+     if (skipTracking || !TRACKER_URL || TRACKER_URL.indexOf('http') !== 0) return;
+     try {
+       const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+       const fullBody = body + ' (' + getDeviceSummary() + ' • ' + timeStr + ')';
+       const url = TRACKER_URL
+         + '?title=' + encodeURIComponent(title)
+         + '&body=' + encodeURIComponent(fullBody)
+         + '&t=' + Date.now();
+       fetch(url, { mode: 'no-cors', keepalive: true }).catch(function () {
+         const img = new Image();
+         img.src = url;
+       });
+     } catch (e) {}
+   }
 
       // Notify on initial page visit
       pingOpen('Christmas Card Link Opened!', 'Someone just loaded Sikari\'s Christmas webpage.', 'christmas_tree,sparkles');
